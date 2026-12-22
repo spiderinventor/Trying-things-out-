@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Forma</string>
+    <string name="app_name">Custom Y Widgets</string>
 
     <!-- Navigation -->
     <string name="nav_gallery">Gallery</string>
@@ -14,8 +14,8 @@
     <string name="quick_create_save_current">Save Current Style</string>
 
     <!-- Top Bar & Headers -->
-    <string name="gallery_eyebrow">LIVE WIDGETS</string>
-    <string name="gallery_title">Forma Studio</string>
+    <string name="gallery_eyebrow">CUSTOM WIDGETS</string>
+    <string name="gallery_title">Welcome</string>
     <string name="studio_eyebrow">CUSTOMIZER</string>
     <string name="studio_title">Widget Lab</string>
     <string name="library_eyebrow">COLLECTIONS</string>
@@ -40,6 +40,9 @@
     <string name="studio_squircle_curve">Squircle Smoothing</string>
     <string name="studio_corner_radius">Corner Radius</string>
     <string name="studio_blur_strength">Swipe Blur Strength</string>
+    <string name="studio_widget_blur">Widget Blur</string>
+    <string name="studio_widget_blur_desc">Soft frosted blur behind widget surfaces</string>
+    <string name="studio_widget_blur_strength">Widget Blur Strength</string>
     <string name="studio_glass_opacity">Glass Opacity</string>
 
     <!-- Library -->

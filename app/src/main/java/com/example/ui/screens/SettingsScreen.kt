@@ -59,6 +59,8 @@ fun SettingsScreen(
     onDynamicColorChange: (Boolean) -> Unit,
     onProgressiveBlurChange: (Boolean) -> Unit,
     onBlurIntensityChange: (Float) -> Unit,
+    onWidgetBlurEnabledChange: (Boolean) -> Unit,
+    onWidgetBlurStrengthChange: (Float) -> Unit,
     onSquircleMotionChange: (SquircleMotionStyle) -> Unit,
     onIndicatorSmoothingChange: (Float) -> Unit,
     onNavLabelModeChange: (NavLabelMode) -> Unit,
@@ -87,18 +89,44 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val refreshHz = androidx.compose.runtime.remember {
+                    val dm = context.getSystemService(android.hardware.display.DisplayManager::class.java)
+                    val rate = dm?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.refreshRate ?: 60f
+                    rate.roundToInt()
+                }
                 Column(modifier = Modifier.statusBarsPadding().padding(top = 6.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_eyebrow),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.primary,
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.settings_title),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = scheme.onBackground,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column {
+                            Text(
+                                text = stringResource(R.string.settings_eyebrow),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = scheme.primary,
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(R.string.settings_title),
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = scheme.onBackground,
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(SquircleShape(14.dp, 0.78f))
+                                .background(scheme.primaryContainer.copy(alpha = 0.85f))
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                        ) {
+                            Text(
+                                text = "GPU · ${refreshHz} Hz",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = scheme.onPrimaryContainer,
+                            )
+                        }
+                    }
                 }
             }
 
@@ -333,6 +361,54 @@ fun SettingsScreen(
                         onValueChange = onBlurIntensityChange,
                         enabled = settings.progressiveBlurEnabled,
                         modifier = Modifier.testTag("settings_blur_slider"),
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(
+                                text = stringResource(R.string.studio_widget_blur),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = scheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.studio_widget_blur_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = settings.activeWidgetConfig.blurEnabled,
+                            onCheckedChange = onWidgetBlurEnabledChange,
+                            modifier = Modifier.testTag("settings_widget_blur_switch"),
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.studio_widget_blur_strength),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = scheme.onSurface,
+                        )
+                        Text(
+                            text = "${(settings.activeWidgetConfig.blurStrength * 100).roundToInt()}%",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = scheme.primary,
+                        )
+                    }
+                    Slider(
+                        value = settings.activeWidgetConfig.blurStrength,
+                        onValueChange = onWidgetBlurStrengthChange,
+                        enabled = settings.activeWidgetConfig.blurEnabled,
+                        modifier = Modifier.testTag("settings_widget_blur_slider"),
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))

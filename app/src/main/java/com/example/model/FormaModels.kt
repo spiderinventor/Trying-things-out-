@@ -95,8 +95,10 @@ data class WidgetConfig(
     val cornerRadiusDp: Float = 28f,
     val squircleSmoothing: Float = 0.68f, // 0f = round rect, 1f = pronounced superellipse
     val surfaceStyle: WidgetSurfaceStyle = WidgetSurfaceStyle.FROSTED_GLASS,
-    val glassOpacity: Float = 0.82f,
+    val glassOpacity: Float = 0.72f,
     val useAccentBorder: Boolean = false,
+    val blurEnabled: Boolean = true,
+    val blurStrength: Float = 0.68f, // 0f..1f frosted widget glass blur
 )
 
 data class WidgetPreset(

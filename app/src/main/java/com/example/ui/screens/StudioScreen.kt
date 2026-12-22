@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -68,6 +69,8 @@ fun StudioScreen(
     onSurfaceStyleChange: (WidgetSurfaceStyle) -> Unit,
     onGlassOpacityChange: (Float) -> Unit,
     onAccentBorderChange: (Boolean) -> Unit,
+    onWidgetBlurEnabledChange: (Boolean) -> Unit,
+    onWidgetBlurStrengthChange: (Float) -> Unit,
     onBlurStrengthChange: (Float) -> Unit,
     onApplyLive: () -> Unit,
     onSavePreset: () -> Unit,
@@ -127,11 +130,36 @@ fun StudioScreen(
                             SquircleShape(30.dp, 0.78f),
                         ),
                 ) {
+                    val previewBlurPx = with(androidx.compose.ui.platform.LocalDensity.current) {
+                        (draft.blurStrength * 14f).dp.toPx()
+                    }
+                    val previewBlurEffect = androidx.compose.runtime.remember(draft.blurEnabled, previewBlurPx) {
+                        if (draft.blurEnabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && previewBlurPx > 1f) {
+                            androidx.compose.ui.graphics.BlurEffect(
+                                previewBlurPx,
+                                previewBlurPx,
+                                androidx.compose.ui.graphics.TileMode.Clamp,
+                            )
+                        } else {
+                            null
+                        }
+                    }
                     Image(
                         painter = painterResource(id = R.drawable.img_wallpaper_aurora),
                         contentDescription = stringResource(R.string.cd_studio_wallpaper),
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize(),
+                        modifier = Modifier
+                            .matchParentSize()
+                            .then(
+                                if (previewBlurEffect != null) {
+                                    Modifier.graphicsLayer {
+                                        renderEffect = previewBlurEffect
+                                        clip = true
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            ),
                     )
                     Box(
                         modifier = Modifier
@@ -286,6 +314,39 @@ fun StudioScreen(
                         valueRange = 0.35f..1f,
                         onValueChange = onGlassOpacityChange,
                         testTag = "studio_opacity_slider",
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.studio_widget_blur),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = scheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.studio_widget_blur_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = draft.blurEnabled,
+                            onCheckedChange = onWidgetBlurEnabledChange,
+                            modifier = Modifier.testTag("studio_widget_blur_switch"),
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    LabeledSlider(
+                        label = stringResource(R.string.studio_widget_blur_strength),
+                        valueText = "${(draft.blurStrength * 100).roundToInt()}%",
+                        value = draft.blurStrength,
+                        valueRange = 0f..1f,
+                        onValueChange = onWidgetBlurStrengthChange,
+                        testTag = "studio_widget_blur_slider",
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     LabeledSlider(

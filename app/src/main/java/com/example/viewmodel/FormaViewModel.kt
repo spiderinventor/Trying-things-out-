@@ -124,6 +124,37 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateDraftWidgetBlurEnabled(enabled: Boolean) {
+        _uiState.update {
+            it.copy(studioDraftConfig = it.studioDraftConfig.copy(blurEnabled = enabled))
+        }
+    }
+
+    fun updateDraftWidgetBlurStrength(strength: Float) {
+        _uiState.update {
+            it.copy(studioDraftConfig = it.studioDraftConfig.copy(blurStrength = strength.coerceIn(0f, 1f)))
+        }
+    }
+
+    fun setActiveWidgetBlurEnabled(enabled: Boolean) {
+        _uiState.update {
+            it.copy(studioDraftConfig = it.studioDraftConfig.copy(blurEnabled = enabled))
+        }
+        persistSettings {
+            it.copy(activeWidgetConfig = it.activeWidgetConfig.copy(blurEnabled = enabled))
+        }
+    }
+
+    fun setActiveWidgetBlurStrength(strength: Float) {
+        val clamped = strength.coerceIn(0f, 1f)
+        _uiState.update {
+            it.copy(studioDraftConfig = it.studioDraftConfig.copy(blurStrength = clamped))
+        }
+        persistSettings {
+            it.copy(activeWidgetConfig = it.activeWidgetConfig.copy(blurStrength = clamped))
+        }
+    }
+
     fun applyDraftToGallery() {
         val draft = _uiState.value.studioDraftConfig
         persistSettings { it.copy(activeWidgetConfig = draft) }

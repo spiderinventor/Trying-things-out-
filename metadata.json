@@ -1,6 +1,6 @@
 {
-  "name": "Forma",
-  "description": "A custom widgets studio featuring a fluid squircle navigation bar, progressive swipe blur transitions, smooth spring animations, and Material You dynamic theming.",
+  "name": "Custom Y Widgets",
+  "description": "Custom Y Widgets is a modern widgets studio featuring blurred glass widgets, a floating frosted nav bar with center action button, squircle indicators, progressive swipe blur, and Material You dynamic theming.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

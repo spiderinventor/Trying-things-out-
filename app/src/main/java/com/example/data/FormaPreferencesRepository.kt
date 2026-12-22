@@ -40,6 +40,8 @@ class FormaPreferencesRepository(private val context: Context) {
         val ACTIVE_SURFACE_STYLE = stringPreferencesKey("active_surface_style")
         val ACTIVE_GLASS_OPACITY = floatPreferencesKey("active_glass_opacity")
         val ACTIVE_ACCENT_BORDER = booleanPreferencesKey("active_accent_border")
+        val ACTIVE_WIDGET_BLUR_ENABLED = booleanPreferencesKey("active_widget_blur_enabled")
+        val ACTIVE_WIDGET_BLUR_STRENGTH = floatPreferencesKey("active_widget_blur_strength")
         val SAVED_PRESETS_JSON = stringPreferencesKey("saved_presets_json")
     }
 
@@ -58,8 +60,10 @@ class FormaPreferencesRepository(private val context: Context) {
                 cornerRadiusDp = (prefs[Keys.ACTIVE_CORNER_RADIUS] ?: 28f).coerceIn(10f, 42f),
                 squircleSmoothing = (prefs[Keys.ACTIVE_SMOOTHING] ?: 0.68f).coerceIn(0f, 1f),
                 surfaceStyle = prefs[Keys.ACTIVE_SURFACE_STYLE].toEnumOrDefault(WidgetSurfaceStyle.FROSTED_GLASS),
-                glassOpacity = (prefs[Keys.ACTIVE_GLASS_OPACITY] ?: 0.82f).coerceIn(0.35f, 1f),
+                glassOpacity = (prefs[Keys.ACTIVE_GLASS_OPACITY] ?: 0.72f).coerceIn(0.35f, 1f),
                 useAccentBorder = prefs[Keys.ACTIVE_ACCENT_BORDER] ?: false,
+                blurEnabled = prefs[Keys.ACTIVE_WIDGET_BLUR_ENABLED] ?: true,
+                blurStrength = (prefs[Keys.ACTIVE_WIDGET_BLUR_STRENGTH] ?: 0.68f).coerceIn(0f, 1f),
             ),
         )
     }
@@ -84,6 +88,8 @@ class FormaPreferencesRepository(private val context: Context) {
             prefs[Keys.ACTIVE_SURFACE_STYLE] = settings.activeWidgetConfig.surfaceStyle.name
             prefs[Keys.ACTIVE_GLASS_OPACITY] = settings.activeWidgetConfig.glassOpacity
             prefs[Keys.ACTIVE_ACCENT_BORDER] = settings.activeWidgetConfig.useAccentBorder
+            prefs[Keys.ACTIVE_WIDGET_BLUR_ENABLED] = settings.activeWidgetConfig.blurEnabled
+            prefs[Keys.ACTIVE_WIDGET_BLUR_STRENGTH] = settings.activeWidgetConfig.blurStrength
         }
     }
 
@@ -111,6 +117,8 @@ class FormaPreferencesRepository(private val context: Context) {
             obj.put("surfaceStyle", preset.config.surfaceStyle.name)
             obj.put("glassOpacity", preset.config.glassOpacity.toDouble())
             obj.put("useAccentBorder", preset.config.useAccentBorder)
+            obj.put("blurEnabled", preset.config.blurEnabled)
+            obj.put("blurStrength", preset.config.blurStrength.toDouble())
             array.put(obj)
         }
         return array.toString()
@@ -137,8 +145,10 @@ class FormaPreferencesRepository(private val context: Context) {
                                 squircleSmoothing = obj.optDouble("squircleSmoothing", 0.68).toFloat(),
                                 surfaceStyle = obj.optString("surfaceStyle")
                                     .toEnumOrDefault(WidgetSurfaceStyle.FROSTED_GLASS),
-                                glassOpacity = obj.optDouble("glassOpacity", 0.82).toFloat(),
+                                glassOpacity = obj.optDouble("glassOpacity", 0.72).toFloat(),
                                 useAccentBorder = obj.optBoolean("useAccentBorder", false),
+                                blurEnabled = obj.optBoolean("blurEnabled", true),
+                                blurStrength = obj.optDouble("blurStrength", 0.68).toFloat(),
                             ),
                         )
                     )

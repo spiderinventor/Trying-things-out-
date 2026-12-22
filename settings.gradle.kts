@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Forma"
+rootProject.name = "Custom Y Widgets"
 
 include(":app")

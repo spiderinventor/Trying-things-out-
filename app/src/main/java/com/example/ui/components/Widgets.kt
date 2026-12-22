@@ -93,8 +93,10 @@ fun rememberCurrentTimeMillis(): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
-            now = System.currentTimeMillis()
-            delay(1000L)
+            val current = System.currentTimeMillis()
+            now = current
+            val delayMs = (1000L - (current % 1000L)).coerceIn(250L, 1000L)
+            delay(delayMs)
         }
     }
     return now
@@ -475,16 +477,20 @@ fun MediaWidgetCard(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val infinite = rememberInfiniteTransition(label = "eqAnim")
-    val wavePhase by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = (2f * PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(1600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "wavePhase",
-    )
+    val wavePhase = if (isPlaying) {
+        val infinite = rememberInfiniteTransition(label = "eqAnim")
+        infinite.animateFloat(
+            initialValue = 0f,
+            targetValue = (2f * PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(1600, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "wavePhase",
+        ).value
+    } else {
+        0f
+    }
 
     val artScale by animateFloatAsState(
         targetValue = if (isPlaying) 1.0f else 0.90f,
