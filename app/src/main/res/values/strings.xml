@@ -1,0 +1,78 @@
+<resources>
+    <string name="app_name">Forma</string>
+
+    <!-- Navigation -->
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_theme">Theme</string>
+    <string name="nav_add_widget">Create widget</string>
+
+    <!-- Quick Create Sheet -->
+    <string name="quick_create_title">Create Widget</string>
+    <string name="quick_create_subtitle">Choose a widget to customize in Studio or save your current look.</string>
+    <string name="quick_create_save_current">Save Current Style</string>
+
+    <!-- Top Bar & Headers -->
+    <string name="gallery_eyebrow">LIVE WIDGETS</string>
+    <string name="gallery_title">Forma Studio</string>
+    <string name="studio_eyebrow">CUSTOMIZER</string>
+    <string name="studio_title">Widget Lab</string>
+    <string name="library_eyebrow">COLLECTIONS</string>
+    <string name="library_title">Preset Vault</string>
+    <string name="settings_eyebrow">APPEARANCE &amp; MOTION</string>
+    <string name="settings_title">Theme Engine</string>
+
+    <!-- Gallery & Widgets -->
+    <string name="widget_clock_label">Chronometer</string>
+    <string name="widget_weather_label">Atmosphere</string>
+    <string name="widget_media_label">Soundscape</string>
+    <string name="widget_focus_label">Deep Focus</string>
+    <string name="widget_calendar_label">Today</string>
+    <string name="widget_habits_label">Daily Rhythm</string>
+    <string name="widget_media_note">Preview widget</string>
+
+    <!-- Studio -->
+    <string name="studio_save_button">Save Preset</string>
+    <string name="studio_apply_button">Apply Live</string>
+    <string name="studio_saved_message">Saved to Preset Vault</string>
+    <string name="studio_surface_style">Surface Style</string>
+    <string name="studio_squircle_curve">Squircle Smoothing</string>
+    <string name="studio_corner_radius">Corner Radius</string>
+    <string name="studio_blur_strength">Swipe Blur Strength</string>
+    <string name="studio_glass_opacity">Glass Opacity</string>
+
+    <!-- Library -->
+    <string name="library_saved_section">Saved by You</string>
+    <string name="library_curated_section">Curated Packs</string>
+    <string name="library_empty_title">No custom presets yet</string>
+    <string name="library_empty_subtitle">Craft a widget style in Studio and save it here for instant switching.</string>
+    <string name="library_open_studio">Open Studio</string>
+
+    <!-- Settings -->
+    <string name="settings_dynamic_color">Material You Dynamic</string>
+    <string name="settings_dynamic_color_desc">Pull palette tones directly from your Android wallpaper</string>
+    <string name="settings_dynamic_unavailable">Android 12+ wallpaper colors unavailable on this device — using curated palette</string>
+    <string name="settings_appearance_mode">Appearance</string>
+    <string name="settings_palette_title">Color Palette</string>
+    <string name="settings_motion_section">Blur &amp; Squircle Motion</string>
+    <string name="settings_progressive_blur">Progressive Swipe Blur</string>
+    <string name="settings_progressive_blur_desc">Softly blur pages as you glide between tabs</string>
+    <string name="settings_indicator_style">Squircle Indicator Feel</string>
+    <string name="settings_nav_labels">Nav Bar Labels</string>
+    <string name="settings_haptics">Haptic Feedback</string>
+    <string name="settings_reset_defaults">Reset Studio Defaults</string>
+    <string name="settings_reset_done">Defaults restored</string>
+
+    <!-- Accessibility -->
+    <string name="cd_album_art">Ambient soundscape album artwork</string>
+    <string name="cd_weather_backdrop">Scenic mountain horizon weather backdrop</string>
+    <string name="cd_studio_wallpaper">Abstract aurora glass wallpaper preview</string>
+    <string name="cd_play_pause">Toggle soundscape preview playback</string>
+    <string name="cd_next_track">Next preview track</string>
+    <string name="cd_prev_track">Previous preview track</string>
+    <string name="cd_delete_preset">Delete saved preset</string>
+    <string name="cd_duplicate_preset">Duplicate saved preset</string>
+    <string name="cd_toggle_clock_mode">Switch between digital and analog clock</string>
+    <string name="cd_toggle_temp_unit">Toggle Celsius and Fahrenheit</string>
+</resources>
