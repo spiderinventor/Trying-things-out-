@@ -269,15 +269,14 @@ private fun PresetCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Mini live squircle swatch preview
+        val swatchShape = SquircleShape(
+            cornerRadius = (preset.config.cornerRadiusDp * 0.62f).dp,
+            smoothing = preset.config.squircleSmoothing,
+        )
         Box(
             modifier = Modifier
                 .size(64.dp)
-                .clip(
-                    SquircleShape(
-                        cornerRadius = (preset.config.cornerRadiusDp * 0.62f).dp,
-                        smoothing = preset.config.squircleSmoothing,
-                    ),
-                )
+                .clip(swatchShape)
                 .background(
                     Brush.linearGradient(
                         listOf(
@@ -289,13 +288,20 @@ private fun PresetCard(
                 .border(
                     width = if (preset.config.useAccentBorder) 2.dp else 1.dp,
                     color = Color.White.copy(alpha = 0.65f),
-                    shape = SquircleShape(
-                        cornerRadius = (preset.config.cornerRadiusDp * 0.62f).dp,
-                        smoothing = preset.config.squircleSmoothing,
-                    ),
+                    shape = swatchShape,
                 ),
             contentAlignment = Alignment.Center,
         ) {
+            val backdropRes = preset.config.backdrop.drawableRes
+            if (backdropRes != null) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(id = backdropRes),
+                    contentDescription = preset.config.backdrop.label,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    alpha = 0.85f,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             if (isActive) {
                 Box(
                     modifier = Modifier

@@ -90,7 +90,7 @@ fun GalleryScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item {
+            item(key = "gallery_header", contentType = "header") {
                 Column(modifier = Modifier.statusBarsPadding().padding(top = 6.dp, bottom = 4.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -139,7 +139,7 @@ fun GalleryScreen(
                 }
             }
 
-            item {
+            item(key = "widget_clock", contentType = "widget_large") {
                 AnimatedVisibility(
                     visible = revealed,
                     enter = fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) +
@@ -153,7 +153,7 @@ fun GalleryScreen(
                 }
             }
 
-            item {
+            item(key = "widget_weather", contentType = "widget_large") {
                 WeatherWidgetCard(
                     config = config,
                     useFahrenheit = uiState.useFahrenheit,
@@ -161,7 +161,7 @@ fun GalleryScreen(
                 )
             }
 
-            item {
+            item(key = "widget_focus_calendar", contentType = "widget_pair") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -180,7 +180,7 @@ fun GalleryScreen(
                 }
             }
 
-            item {
+            item(key = "widget_media", contentType = "widget_large") {
                 MediaWidgetCard(
                     config = config,
                     track = sampleTracks[uiState.currentTrackIndex],
@@ -191,7 +191,7 @@ fun GalleryScreen(
                 )
             }
 
-            item {
+            item(key = "widget_habits", contentType = "widget_large") {
                 HabitChecklistWidgetCard(
                     config = config,
                     habits = uiState.habits,

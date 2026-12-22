@@ -1,9 +1,11 @@
 package com.example.viewmodel
 
 import android.app.Application
+import android.content.res.Configuration
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.FormaPreferencesRepository
+import com.example.widget.WidgetSyncStore
 import com.example.model.ColorPalette
 import com.example.model.FormaSettings
 import com.example.model.FormaUiState
@@ -30,6 +32,9 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<FormaUiState> = _uiState.asStateFlow()
 
     init {
+        if (WidgetSyncStore.hasSyncedData(application)) {
+            pullStateFromWidgets()
+        }
         viewModelScope.launch {
             repository.settingsFlow.collect { loaded ->
                 _uiState.update { state ->
@@ -38,6 +43,7 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
                         studioDraftConfig = loaded.activeWidgetConfig,
                     )
                 }
+                syncWidgets()
             }
         }
         viewModelScope.launch {
@@ -47,12 +53,53 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun pullStateFromWidgets() {
+        val app = getApplication<Application>()
+        if (!WidgetSyncStore.hasSyncedData(app)) return
+        _uiState.update { state ->
+            state.copy(
+                focusMinutes = WidgetSyncStore.focusMinutes(app).coerceIn(0, state.focusGoalMinutes),
+                useFahrenheit = WidgetSyncStore.useFahrenheit(app),
+                isMediaPlaying = WidgetSyncStore.isMediaPlaying(app),
+                currentTrackIndex = WidgetSyncStore.mediaTrackIndex(app),
+            )
+        }
+    }
+
+    private fun syncWidgets(configOverride: WidgetConfig? = null) {
+        val app = getApplication<Application>()
+        val isDark = (app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        WidgetSyncStore.syncState(app, _uiState.value, isDark, configOverride = configOverride)
+    }
+
     private fun persistSettings(transform: (FormaSettings) -> FormaSettings) {
         val next = transform(_uiState.value.settings)
         _uiState.update { it.copy(settings = next) }
+        syncWidgets()
         viewModelScope.launch {
             repository.updateSettings(next)
         }
+    }
+
+    /**
+     * Commits the current Studio draft customization (blur, aurora, backdrop, squircle, opacity, border)
+     * as the active style before triggering Android's home screen pin prompt so the placed widget
+     * always matches what the user just customized.
+     */
+    fun pinWidgetToHome(kind: WidgetKind) {
+        val app = getApplication<Application>()
+        val draft = _uiState.value.studioDraftConfig
+        persistSettings { it.copy(activeWidgetConfig = draft) }
+        syncWidgets(configOverride = draft)
+        val requested = WidgetSyncStore.pinWidgetToHomeScreen(app, kind)
+        showStatus(
+            if (requested) {
+                "Pinning ${kind.label} (${draft.surfaceStyle.label} · ${draft.backdrop.label})"
+            } else {
+                "Long-press home screen → Widgets → Custom Y Widgets"
+            },
+        )
     }
 
     fun setThemeMode(mode: ThemeMode) = persistSettings { it.copy(themeMode = mode) }
@@ -136,6 +183,12 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateDraftBackdrop(backdrop: com.example.model.WidgetBackdrop) {
+        _uiState.update {
+            it.copy(studioDraftConfig = it.studioDraftConfig.copy(backdrop = backdrop))
+        }
+    }
+
     fun setActiveWidgetBlurEnabled(enabled: Boolean) {
         _uiState.update {
             it.copy(studioDraftConfig = it.studioDraftConfig.copy(blurEnabled = enabled))
@@ -158,7 +211,15 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
     fun applyDraftToGallery() {
         val draft = _uiState.value.studioDraftConfig
         persistSettings { it.copy(activeWidgetConfig = draft) }
-        showStatus("Applied to all widgets")
+        showStatus("Applied ${draft.surfaceStyle.label} · ${draft.backdrop.label} to widgets")
+    }
+
+    fun forceSyncAllHomeWidgets() {
+        val app = getApplication<Application>()
+        val draft = _uiState.value.settings.activeWidgetConfig
+        WidgetSyncStore.clearAllWidgetOverrides(app)
+        syncWidgets(configOverride = draft)
+        showStatus("Synced all home screen widgets")
     }
 
     fun saveDraftAsPreset() {
@@ -235,22 +296,26 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleTempUnit() {
         _uiState.update { it.copy(useFahrenheit = !it.useFahrenheit) }
+        syncWidgets()
     }
 
     fun toggleMediaPlayback() {
         _uiState.update { it.copy(isMediaPlaying = !it.isMediaPlaying) }
+        syncWidgets()
     }
 
     fun nextTrack() {
         _uiState.update {
             it.copy(currentTrackIndex = (it.currentTrackIndex + 1) % sampleTracks.size)
         }
+        syncWidgets()
     }
 
     fun previousTrack() {
         _uiState.update {
             it.copy(currentTrackIndex = (it.currentTrackIndex - 1 + sampleTracks.size) % sampleTracks.size)
         }
+        syncWidgets()
     }
 
     fun addFocusMinutes(delta: Int) {
@@ -258,6 +323,7 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
             val next = if (delta == 0) 0 else (state.focusMinutes + delta).coerceIn(0, state.focusGoalMinutes)
             state.copy(focusMinutes = next)
         }
+        syncWidgets()
     }
 
     fun toggleHabit(habitId: String) {
@@ -274,6 +340,7 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
                 },
             )
         }
+        syncWidgets()
     }
 
     fun resetDefaults() {
@@ -285,6 +352,7 @@ class FormaViewModel(application: Application) : AndroidViewModel(application) {
                 statusMessage = "Studio defaults restored",
             )
         }
+        syncWidgets(configOverride = WidgetConfig())
         viewModelScope.launch {
             repository.updateSettings(defaultSettings)
         }

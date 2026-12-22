@@ -10,8 +10,25 @@
 
     <!-- Quick Create Sheet -->
     <string name="quick_create_title">Create Widget</string>
-    <string name="quick_create_subtitle">Choose a widget to customize in Studio or save your current look.</string>
+    <string name="quick_create_subtitle">Pick a widget to pin straight to your home screen or customize in Studio.</string>
     <string name="quick_create_save_current">Save Current Style</string>
+    <string name="pin_to_home">Add to Home</string>
+    <string name="widget_desc_clock">Live frosted clock &amp; date widget (4×2)</string>
+    <string name="widget_desc_focus">Interactive focus tracker with +10m button (2×2)</string>
+    <string name="widget_desc_calendar">Today’s date &amp; weekday frosted card (2×2)</string>
+    <string name="widget_desc_weather">Scenic atmosphere card with °C/°F toggle (4×2)</string>
+    <string name="widget_desc_habits">Daily habits progress &amp; checklist (4×2)</string>
+    <string name="widget_desc_media">Soundscape media card with play &amp; skip controls (4×2)</string>
+    <string name="widget_configure_title">Customize Widget</string>
+    <string name="widget_configure_subtitle">Changes apply directly to this home screen widget</string>
+    <string name="widget_configure_save">Apply to Widget</string>
+    <string name="widget_configure_apply_all">Apply to All Widgets</string>
+    <string name="widget_configure_sync_global">Reset to App Style</string>
+    <string name="studio_backdrop_label">Backdrop Art</string>
+    <string name="cd_widget_settings">Open widget settings</string>
+    <string name="cd_widget_play_pause">Play or pause soundscape</string>
+    <string name="cd_widget_next">Next track</string>
+    <string name="cd_widget_prev">Previous track</string>
 
     <!-- Top Bar & Headers -->
     <string name="gallery_eyebrow">CUSTOM WIDGETS</string>

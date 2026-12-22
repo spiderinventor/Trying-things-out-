@@ -252,6 +252,27 @@ fun SquircleWidgetSurface(
             .clip(shape)
             .background(fillBrush),
     ) {
+        val backdropRes = config.backdrop.drawableRes
+        if (backdropRes != null && config.surfaceStyle != WidgetSurfaceStyle.SOLID_TONAL) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(id = backdropRes),
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                alpha = when (config.surfaceStyle) {
+                    WidgetSurfaceStyle.OUTLINE_WIRE -> (0.28f * config.glassOpacity).coerceIn(0.14f, 0.36f)
+                    WidgetSurfaceStyle.AURORA_TINT -> (0.34f + (1f - config.glassOpacity) * 0.28f).coerceIn(0.24f, 0.56f)
+                    else -> (0.30f + (1f - config.glassOpacity) * 0.30f).coerceIn(0.22f, 0.52f)
+                },
+                modifier = Modifier.matchParentSize(),
+            )
+            // Soft glass veil over backdrop keeps text crisp and luminous
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(fillBrush),
+            )
+        }
+
         // GPU-fast Gaussian-falloff frosted blur glow (1 draw call per widget, 0 FBO stalls!)
         if (config.blurEnabled && config.blurStrength > 0.02f) {
             Canvas(modifier = Modifier.matchParentSize()) {

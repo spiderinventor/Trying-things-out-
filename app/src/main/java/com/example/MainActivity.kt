@@ -56,12 +56,15 @@ import kotlin.math.abs
 private val UltraSmoothEasing = CubicBezierEasing(0.18f, 0.96f, 0.28f, 1.0f)
 
 class MainActivity : ComponentActivity() {
+    private var activeViewModel: FormaViewModel? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableHighRefreshRate()
         enableEdgeToEdge()
         setContent {
             val viewModel: FormaViewModel = viewModel()
+            activeViewModel = viewModel
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
             FormaTheme(
@@ -72,6 +75,11 @@ class MainActivity : ComponentActivity() {
                 FormaApp(viewModel = viewModel)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        activeViewModel?.pullStateFromWidgets()
     }
 
     /**
@@ -234,9 +242,11 @@ fun FormaApp(viewModel: FormaViewModel) {
                             onAccentBorderChange = viewModel::updateDraftAccentBorder,
                             onWidgetBlurEnabledChange = viewModel::updateDraftWidgetBlurEnabled,
                             onWidgetBlurStrengthChange = viewModel::updateDraftWidgetBlurStrength,
+                            onBackdropChange = viewModel::updateDraftBackdrop,
                             onBlurStrengthChange = viewModel::setBlurIntensity,
                             onApplyLive = onApplyAndOpenGallery,
                             onSavePreset = viewModel::saveDraftAsPreset,
+                            onPinWidget = viewModel::pinWidgetToHome,
                             onToggleClockMode = viewModel::toggleClockMode,
                             onToggleTempUnit = viewModel::toggleTempUnit,
                             onTogglePlay = viewModel::toggleMediaPlayback,
@@ -271,6 +281,7 @@ fun FormaApp(viewModel: FormaViewModel) {
                             onIndicatorSmoothingChange = viewModel::setIndicatorSmoothing,
                             onNavLabelModeChange = viewModel::setNavLabelMode,
                             onHapticsChange = viewModel::setHapticsEnabled,
+                            onSyncAllHomeWidgets = viewModel::forceSyncAllHomeWidgets,
                             onResetDefaults = viewModel::resetDefaults,
                         )
                     }
@@ -336,6 +347,10 @@ fun FormaApp(viewModel: FormaViewModel) {
                     showQuickCreate = false
                     viewModel.selectStudioKind(kind)
                     navigateToPage(NavDestination.STUDIO.index)
+                },
+                onPinWidgetToHome = { kind ->
+                    showQuickCreate = false
+                    viewModel.pinWidgetToHome(kind)
                 },
                 onSaveCurrentStyle = {
                     showQuickCreate = false

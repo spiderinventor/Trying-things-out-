@@ -65,6 +65,7 @@ fun SettingsScreen(
     onIndicatorSmoothingChange: (Float) -> Unit,
     onNavLabelModeChange: (NavLabelMode) -> Unit,
     onHapticsChange: (Boolean) -> Unit,
+    onSyncAllHomeWidgets: () -> Unit,
     onResetDefaults: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -526,7 +527,29 @@ fun SettingsScreen(
                 }
             }
 
-            item {
+            item(key = "settings_sync_widgets", contentType = "action") {
+                androidx.compose.material3.Button(
+                    onClick = onSyncAllHomeWidgets,
+                    shape = SquircleShape(18.dp, 0.76f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("settings_sync_widgets_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Sync Style to All Home Widgets",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+
+            item(key = "settings_reset", contentType = "action") {
                 OutlinedButton(
                     onClick = onResetDefaults,
                     shape = SquircleShape(18.dp, 0.76f),

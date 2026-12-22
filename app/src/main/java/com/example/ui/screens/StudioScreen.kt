@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Button
@@ -71,9 +72,11 @@ fun StudioScreen(
     onAccentBorderChange: (Boolean) -> Unit,
     onWidgetBlurEnabledChange: (Boolean) -> Unit,
     onWidgetBlurStrengthChange: (Float) -> Unit,
+    onBackdropChange: (com.example.model.WidgetBackdrop) -> Unit,
     onBlurStrengthChange: (Float) -> Unit,
     onApplyLive: () -> Unit,
     onSavePreset: () -> Unit,
+    onPinWidget: (WidgetKind) -> Unit,
     onToggleClockMode: () -> Unit,
     onToggleTempUnit: () -> Unit,
     onTogglePlay: () -> Unit,
@@ -144,8 +147,9 @@ fun StudioScreen(
                             null
                         }
                     }
+                    val stageBackdropRes = draft.backdrop.drawableRes ?: R.drawable.img_wallpaper_aurora
                     Image(
-                        painter = painterResource(id = R.drawable.img_wallpaper_aurora),
+                        painter = painterResource(id = stageBackdropRes),
                         contentDescription = stringResource(R.string.cd_studio_wallpaper),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
@@ -245,8 +249,77 @@ fun StudioScreen(
                 }
             }
 
+            // Backdrop Art selector carousel
+            item(key = "studio_backdrop_picker", contentType = "backdrop_picker") {
+                StudioControlCard(title = stringResource(R.string.studio_backdrop_label)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(com.example.model.WidgetBackdrop.entries, key = { it.name }) { backdrop ->
+                            val selected = backdrop == draft.backdrop
+                            Column(
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .clip(SquircleShape(14.dp, 0.74f))
+                                    .clickable { onBackdropChange(backdrop) }
+                                    .border(
+                                        width = if (selected) 2.dp else 1.dp,
+                                        color = if (selected) scheme.primary else scheme.outlineVariant.copy(alpha = 0.4f),
+                                        shape = SquircleShape(14.dp, 0.74f),
+                                    )
+                                    .background(scheme.surfaceContainer)
+                                    .padding(4.dp)
+                                    .testTag("studio_backdrop_${backdrop.name.lowercase()}"),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = 68.dp, height = 44.dp)
+                                        .clip(SquircleShape(10.dp, 0.74f)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (backdrop.drawableRes != null) {
+                                        Image(
+                                            painter = painterResource(id = backdrop.drawableRes),
+                                            contentDescription = backdrop.label,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    } else {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .background(
+                                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                                        listOf(scheme.surfaceContainerHigh, scheme.surfaceContainerLowest),
+                                                    ),
+                                                ),
+                                        )
+                                    }
+                                    if (selected) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = null,
+                                            tint = if (backdrop == com.example.model.WidgetBackdrop.PEARL) Color(0xFF111722) else Color.White,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = backdrop.label,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    ),
+                                    color = if (selected) scheme.primary else scheme.onSurface,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             // Surface style selector card
-            item {
+            item(key = "studio_surface_style", contentType = "surface_style") {
                 StudioControlCard(title = stringResource(R.string.studio_surface_style)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -433,6 +506,30 @@ fun StudioScreen(
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Button(
+                    onClick = { onPinWidget(uiState.selectedStudioKind) },
+                    shape = SquircleShape(18.dp, 0.78f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = scheme.primaryContainer,
+                        contentColor = scheme.onPrimaryContainer,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("studio_pin_home_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AddToHomeScreen,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "${stringResource(R.string.pin_to_home)} (${uiState.selectedStudioKind.label})",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
             }
         }

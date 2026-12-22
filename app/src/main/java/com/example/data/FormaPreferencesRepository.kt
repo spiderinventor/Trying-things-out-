@@ -42,6 +42,7 @@ class FormaPreferencesRepository(private val context: Context) {
         val ACTIVE_ACCENT_BORDER = booleanPreferencesKey("active_accent_border")
         val ACTIVE_WIDGET_BLUR_ENABLED = booleanPreferencesKey("active_widget_blur_enabled")
         val ACTIVE_WIDGET_BLUR_STRENGTH = floatPreferencesKey("active_widget_blur_strength")
+        val ACTIVE_WIDGET_BACKDROP = stringPreferencesKey("active_widget_backdrop")
         val SAVED_PRESETS_JSON = stringPreferencesKey("saved_presets_json")
     }
 
@@ -64,6 +65,7 @@ class FormaPreferencesRepository(private val context: Context) {
                 useAccentBorder = prefs[Keys.ACTIVE_ACCENT_BORDER] ?: false,
                 blurEnabled = prefs[Keys.ACTIVE_WIDGET_BLUR_ENABLED] ?: true,
                 blurStrength = (prefs[Keys.ACTIVE_WIDGET_BLUR_STRENGTH] ?: 0.68f).coerceIn(0f, 1f),
+                backdrop = prefs[Keys.ACTIVE_WIDGET_BACKDROP].toEnumOrDefault(com.example.model.WidgetBackdrop.AURORA),
             ),
         )
     }
@@ -90,6 +92,7 @@ class FormaPreferencesRepository(private val context: Context) {
             prefs[Keys.ACTIVE_ACCENT_BORDER] = settings.activeWidgetConfig.useAccentBorder
             prefs[Keys.ACTIVE_WIDGET_BLUR_ENABLED] = settings.activeWidgetConfig.blurEnabled
             prefs[Keys.ACTIVE_WIDGET_BLUR_STRENGTH] = settings.activeWidgetConfig.blurStrength
+            prefs[Keys.ACTIVE_WIDGET_BACKDROP] = settings.activeWidgetConfig.backdrop.name
         }
     }
 
@@ -119,6 +122,7 @@ class FormaPreferencesRepository(private val context: Context) {
             obj.put("useAccentBorder", preset.config.useAccentBorder)
             obj.put("blurEnabled", preset.config.blurEnabled)
             obj.put("blurStrength", preset.config.blurStrength.toDouble())
+            obj.put("backdrop", preset.config.backdrop.name)
             array.put(obj)
         }
         return array.toString()
@@ -149,6 +153,8 @@ class FormaPreferencesRepository(private val context: Context) {
                                 useAccentBorder = obj.optBoolean("useAccentBorder", false),
                                 blurEnabled = obj.optBoolean("blurEnabled", true),
                                 blurStrength = obj.optDouble("blurStrength", 0.68).toFloat(),
+                                backdrop = obj.optString("backdrop")
+                                    .toEnumOrDefault(com.example.model.WidgetBackdrop.AURORA),
                             ),
                         )
                     )
