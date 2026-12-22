@@ -24,21 +24,38 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Debug APK
+      - name: Unzip and Build Debug APK
         run: |
+          # Grab the first .zip file in the repo automatically
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No .zip file found in repo root!"
+            exit 1
+          fi
+          echo "Found zip: $ZIP_FILE"
+
+          rm -rf unzipped && mkdir unzipped
+          unzip -o "$ZIP_FILE" -d unzipped
+          cd unzipped
+
+          # If the zip has an extra outer folder, step inside it
+          if [ ! -f build.gradle.kts ] && [ ! -f build.gradle ]; then
+            cd */
+          fi
+
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          chmod +x gradlew || true
           gradle :app:assembleDebug
+          cp app/build/outputs/apk/debug/*.apk $GITHUB_WORKSPACE/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app-debug.apk
 
       - name: Publish to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Forma APK (Build #${{ github.run_number }})
-          files: app/build/outputs/apk/debug/*.apk
+          files: app-debug.apk
