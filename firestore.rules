@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 160)) &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudWidgetPreset(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 24 &&
+             data.description is string && data.description.size() <= 180 &&
+             data.cornerRadiusDp is number && data.cornerRadiusDp >= 10 && data.cornerRadiusDp <= 42 &&
+             data.squircleSmoothing is number && data.squircleSmoothing >= 0 && data.squircleSmoothing <= 1 &&
+             data.surfaceStyle is string && data.surfaceStyle in ['FROSTED_GLASS', 'SOLID_TONAL', 'OUTLINE_WIRE', 'AURORA_TINT'] &&
+             data.glassOpacity is number && data.glassOpacity >= 0.35 && data.glassOpacity <= 1.0 &&
+             data.accentBorder is bool &&
+             data.blurEnabled is bool &&
+             data.blurStrength is number && data.blurStrength >= 0 && data.blurStrength <= 1 &&
+             data.backdrop is string && data.backdrop.size() >= 1 && data.backdrop.size() <= 32 &&
+             data.preferredPalette is string && data.preferredPalette.size() >= 1 && data.preferredPalette.size() <= 32 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /presets/{presetId} {
+        allow get: if isValidId(presetId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(presetId) &&
+                         isOwner(userId) &&
+                         exists(/databases/$(database)/documents/users/$(userId)) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'category', 'description',
+                           'cornerRadiusDp', 'squircleSmoothing', 'surfaceStyle',
+                           'glassOpacity', 'accentBorder', 'blurEnabled',
+                           'blurStrength', 'backdrop', 'preferredPalette',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'category', 'description',
+                           'cornerRadiusDp', 'squircleSmoothing', 'surfaceStyle',
+                           'glassOpacity', 'accentBorder', 'blurEnabled',
+                           'blurStrength', 'backdrop', 'preferredPalette',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudWidgetPreset(incoming());
+
+        allow update: if isValidId(presetId) &&
+                         isOwner(userId) &&
+                         isValidCloudWidgetPreset(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'category', 'description',
+                           'cornerRadiusDp', 'squircleSmoothing', 'surfaceStyle',
+                           'glassOpacity', 'accentBorder', 'blurEnabled',
+                           'blurStrength', 'backdrop', 'preferredPalette',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isValidId(presetId) && isOwner(userId);
+      }
+    }
+  }
+}

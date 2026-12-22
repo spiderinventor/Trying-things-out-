@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Custom Y Widgets"
+rootProject.name = "Y custom widgets"
 
 include(":app")

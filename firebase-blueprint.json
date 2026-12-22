@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private Google account profile metadata for cloud widget preset sync.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this profile document."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the account sheet."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional Google account email (strictly owner-readable PII)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional HTTPS avatar URL for the user's profile picture."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp populated via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp populated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "CloudWidgetPreset": {
+      "title": "CloudWidgetPreset",
+      "description": "User-saved widget glass, corner geometry, and wallpaper match preset.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching the parent user document."
+        },
+        "name": {
+          "type": "string",
+          "description": "Preset display title."
+        },
+        "category": {
+          "type": "string",
+          "description": "Preset library category."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short style summary."
+        },
+        "cornerRadiusDp": {
+          "type": "number",
+          "description": "Widget corner radius in dp (10..42)."
+        },
+        "squircleSmoothing": {
+          "type": "number",
+          "description": "Squircle continuity factor (0..1)."
+        },
+        "surfaceStyle": {
+          "type": "string",
+          "enum": ["FROSTED_GLASS", "SOLID_TONAL", "OUTLINE_WIRE", "AURORA_TINT"],
+          "description": "Surface rendering mode."
+        },
+        "glassOpacity": {
+          "type": "number",
+          "description": "Glass surface opacity (0.35..1.0)."
+        },
+        "accentBorder": {
+          "type": "boolean",
+          "description": "Whether the widget rim uses matched accent gradient colors."
+        },
+        "blurEnabled": {
+          "type": "boolean",
+          "description": "Whether real live blur is active on the widget."
+        },
+        "blurStrength": {
+          "type": "number",
+          "description": "Blur intensity fraction (0..1)."
+        },
+        "backdrop": {
+          "type": "string",
+          "description": "Selected wallpaper backdrop enum name."
+        },
+        "preferredPalette": {
+          "type": "string",
+          "description": "Preferred ColorPalette enum name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp populated via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp populated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "description",
+        "cornerRadiusDp",
+        "squircleSmoothing",
+        "surfaceStyle",
+        "glassOpacity",
+        "accentBorder",
+        "blurEnabled",
+        "blurStrength",
+        "backdrop",
+        "preferredPalette",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only Google account profile document."
+    },
+    "/users/{userId}/presets/{presetId}": {
+      "schema": { "$ref": "#/entities/CloudWidgetPreset" },
+      "description": "Owner-only saved custom widget presets synchronized to cloud."
+    }
+  }
+}
